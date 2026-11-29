@@ -6,17 +6,29 @@ using Unity.Netcode;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+using EvasiveWhisker.Cards;
 
 public class GameOverUI : MonoBehaviour
 {
     public static GameOverUI Instance { get; private set; }
 
     [SerializeField] private GameObject gameOverModal;
-    [SerializeField] private TMP_Text winnerText;
+    [SerializeField] private TMP_Text winnerText; [SerializeField] private Image winnerAvatar;
     [SerializeField] private TMP_Text reasonText;
     [SerializeField] private Button returnToLobbyButton;
     [SerializeField] private Button mainMenuButton;
     [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+
+    [SerializeField] private GameObject secondPlaceGroup;
+    [SerializeField] private Image secondPlaceAvatar;
+    [SerializeField] private TMP_Text secondPlaceName;
+    [SerializeField] private TMP_Text secondPlaceReason;
+
+    [SerializeField] private GameObject thirdPlaceGroup;
+    [SerializeField] private Image thirdPlaceAvatar;
+    [SerializeField] private TMP_Text thirdPlaceName;
+    [SerializeField] private TMP_Text thirdPlaceReason;
 
     private bool _isShown;
     private bool _busy;
@@ -31,11 +43,23 @@ public class GameOverUI : MonoBehaviour
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(OnMainMenuClicked);
     }
 
-    public void ShowWinner(string winnerName, string reason) => ShowInternal(winnerName, reason);
+    public void ShowWinner(string winnerName, string reason) => ShowPodium(0, winnerName, reason, 0, "", 0, "");
 
-    public void ShowMatchEnded(string reason) => ShowInternal(null, reason);
+    public void ShowMatchEnded(string reason)
+    {
+        if (_isShown) return;
+        _isShown = true;
+        gameObject.SetActive(true);
+        if (gameOverModal != null) gameOverModal.SetActive(true);
 
-    private void ShowInternal(string winnerName, string reason)
+        if (winnerText != null) { winnerText.gameObject.SetActive(false); }
+        if (winnerAvatar != null) { winnerAvatar.gameObject.SetActive(false); }
+        if (secondPlaceGroup != null) secondPlaceGroup.SetActive(false);
+        if (thirdPlaceGroup != null) thirdPlaceGroup.SetActive(false);
+        if (reasonText != null) reasonText.text = reason;
+    }
+
+    public void ShowPodium(ulong winnerId, string winnerName, string reason, ulong secondId, string secondReason, ulong thirdId, string thirdReason)
     {
         if (_isShown) return;
         _isShown = true;
@@ -43,27 +67,63 @@ public class GameOverUI : MonoBehaviour
         gameObject.SetActive(true);
         if (gameOverModal != null) gameOverModal.SetActive(true);
 
-        var box = transform.Find("VictoryBox");
-        if (box != null) box.gameObject.SetActive(true);
-
-        var dim = transform.Find("Dim");
-        if (dim != null) dim.gameObject.SetActive(true);
-
         transform.SetAsLastSibling();
 
         if (winnerText != null)
         {
-            if (string.IsNullOrEmpty(winnerName))
+            winnerText.gameObject.SetActive(true);
+            winnerText.text = $"<color=blue>{winnerName}</color>";
+        }
+
+        if (winnerAvatar != null && !string.IsNullOrEmpty(winnerName) && GameManager.Instance != null && CardDatabase.Instance != null)
+        {
+            DetectiveCatType cat = GameManager.Instance.GetPlayerDetective(winnerId);
+            Sprite sprite = CardDatabase.Instance.GetIslandProfileSprite(cat);
+            if (sprite != null)
             {
-                winnerText.gameObject.SetActive(false);
+                winnerAvatar.sprite = sprite;
+                winnerAvatar.gameObject.SetActive(true);
             }
             else
             {
-                winnerText.gameObject.SetActive(true);
-                winnerText.text = $"<color=blue>{winnerName}</color>";
+                winnerAvatar.gameObject.SetActive(false);
             }
         }
+        else if (winnerAvatar != null)
+        {
+            winnerAvatar.gameObject.SetActive(false);
+        }
+
         if (reasonText != null) reasonText.text = reason;
+
+
+        if (secondId != 0 && secondPlaceGroup != null)
+        {
+            secondPlaceGroup.SetActive(true);
+            if (secondPlaceName != null) secondPlaceName.text = GameManager.Instance.GetPlayerName(secondId);
+            if (secondPlaceReason != null) secondPlaceReason.text = secondReason;
+
+            if (secondPlaceAvatar != null && GameManager.Instance != null && CardDatabase.Instance != null)
+            {
+                DetectiveCatType cat = GameManager.Instance.GetPlayerDetective(secondId);
+                secondPlaceAvatar.sprite = CardDatabase.Instance.GetIslandProfileSprite(cat);
+            }
+        }
+        else if (secondPlaceGroup != null) secondPlaceGroup.SetActive(false);
+
+        if (thirdId != 0 && thirdPlaceGroup != null)
+        {
+            thirdPlaceGroup.SetActive(true);
+            if (thirdPlaceName != null) thirdPlaceName.text = GameManager.Instance.GetPlayerName(thirdId);
+            if (thirdPlaceReason != null) thirdPlaceReason.text = thirdReason;
+
+            if (thirdPlaceAvatar != null && GameManager.Instance != null && CardDatabase.Instance != null)
+            {
+                DetectiveCatType cat = GameManager.Instance.GetPlayerDetective(thirdId);
+                thirdPlaceAvatar.sprite = CardDatabase.Instance.GetIslandProfileSprite(cat);
+            }
+        }
+        else if (thirdPlaceGroup != null) thirdPlaceGroup.SetActive(false);
     }
 
     private void SetBusy(bool busy)

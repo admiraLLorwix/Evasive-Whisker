@@ -48,6 +48,11 @@ public partial class GameManager : NetworkBehaviour
     private Dictionary<ulong, DetectiveCatType> chosenDetectives = new Dictionary<ulong, DetectiveCatType>();
     private Dictionary<ulong, int> abilityTurnDuration = new Dictionary<ulong, int>();
 
+    //stat tracker for gameover ui
+    private Dictionary<ulong, int> roundsHeldWhiskerBlower = new Dictionary<ulong, int>();
+    private Dictionary<ulong, int> custodyCardsCollected = new Dictionary<ulong, int>();
+    private Dictionary<ulong, int> whiskerBlowerStolenCount = new Dictionary<ulong, int>();
+
     private List<DetectiveCatType> availableCatPool = new List<DetectiveCatType>
     {
         DetectiveCatType.HoarderMolly,
@@ -134,6 +139,36 @@ public partial class GameManager : NetworkBehaviour
             {
                 DebugTriggerGameOverServerRpc();
             }
+        }
+
+        if (keyboard.f4Key.wasPressedThisFrame && IsServer)
+        {
+            if (turnOrder.Count < 4) Debug.LogWarning("requires 4 players");
+
+            Debug.Log("<color=cyan>[dev] gameover scenario 1</color>");
+            ulong p1 = turnOrder[0];
+            ulong p2 = turnOrder[1];
+            ulong p3 = turnOrder.Count > 2 ? turnOrder[2] : p1;
+            ulong p4 = turnOrder.Count > 3 ? turnOrder[3] : p1;
+
+            whiskerBlowerStolenCount[p2] = 3; roundsHeldWhiskerBlower[p2] = 4; custodyCardsCollected[p2] = 0;
+            whiskerBlowerStolenCount[p3] = 4; roundsHeldWhiskerBlower[p3] = 6; custodyCardsCollected[p3] = 0;
+            whiskerBlowerStolenCount[p4] = 0; roundsHeldWhiskerBlower[p4] = 0; custodyCardsCollected[p4] = 5;
+
+            TriggerGameOver(p1, "Held the Whiskerblower at Round 10");
+        }
+
+        if (keyboard.f5Key.wasPressedThisFrame && IsServer)
+        {
+            Debug.Log("<color=cyan>[dev] gameover scenario 2</color>");
+            ulong p1 = turnOrder[0];
+            ulong p2 = turnOrder[1];
+            ulong p3 = turnOrder.Count > 2 ? turnOrder[2] : p1;
+
+            whiskerBlowerStolenCount[p2] = 3; roundsHeldWhiskerBlower[p2] = 4; custodyCardsCollected[p2] = 0;
+            whiskerBlowerStolenCount[p3] = 3; roundsHeldWhiskerBlower[p3] = 4; custodyCardsCollected[p3] = 0;
+
+            TriggerGameOver(p1, "Held the Whiskerblower at Round 10");
         }
 #endif
     }
@@ -236,6 +271,16 @@ public partial class GameManager : NetworkBehaviour
         }
         draftOrder = new List<ulong>(turnOrder);
         draftOrder.Reverse();
+
+        roundsHeldWhiskerBlower.Clear();
+        custodyCardsCollected.Clear();
+        whiskerBlowerStolenCount.Clear();
+        foreach (ulong id in turnOrder)
+        {
+            roundsHeldWhiskerBlower[id] = 0;
+            custodyCardsCollected[id] = 0;
+            whiskerBlowerStolenCount[id] = 0;
+        }
 
         List<FixedString32Bytes> namesList = new List<FixedString32Bytes>();
         List<ulong> idsList = new List<ulong>();
@@ -578,6 +623,7 @@ public partial class GameManager : NetworkBehaviour
         yield return new WaitForSeconds(3.2f);
 
         playerHands[drawerId].Add(drawnCard);
+        if (drawnCard.Type == CardType.Custody) custodyCardsCollected[drawerId]++;
 
         ClientRpcParams drawerParams = new ClientRpcParams
         {
@@ -888,6 +934,7 @@ public partial class GameManager : NetworkBehaviour
     private void CompleteSteal(ulong thiefId, NetworkCard stolenCard)
     {
         playerHands[thiefId].Add(stolenCard);
+        if (stolenCard.Type == CardType.Custody) custodyCardsCollected[thiefId]++;
         UpdateOpponentHandCountClientRpc(thiefId, playerHands[thiefId].Count);
 
         ReceiveDrawnCardClientRpc(stolenCard, SingleTarget(thiefId));
@@ -898,6 +945,10 @@ public partial class GameManager : NetworkBehaviour
         }
 
         AfterAction(thiefId, TurnActionKind.Steal);
+        if (stolenCard.Type == CardType.WhiskerBlower)
+        {
+            whiskerBlowerStolenCount[thiefId]++;
+        }
     }
 
     private IEnumerator ResolveTrapAfterSpotlightRoutine(ulong thiefId, ulong victimId, NetworkCard trapCard, bool thiefImmune, System.Action onDone)
@@ -1424,6 +1475,15 @@ public partial class GameManager : NetworkBehaviour
 
         if (nextIndex == 0)
         {
+            foreach (var pair in playerHands)
+            {
+                if (pair.Value.Exists(c => c.Type == CardType.WhiskerBlower))
+                {
+                    roundsHeldWhiskerBlower[pair.Key]++;
+                    break;
+                }
+            }
+
             CurrentRound.Value++;
             if (CurrentRound.Value > 10)
             {
@@ -1522,15 +1582,14 @@ public partial class GameManager : NetworkBehaviour
     public DetectiveCatType GetPlayerDetective(ulong playerId) => chosenDetectives.ContainsKey(playerId) ? chosenDetectives[playerId] : DetectiveCatType.HoarderMolly;
 
     [ClientRpc]
-    private void AnnounceWinnerClientRpc(ulong winnerId, string reason)
+    private void AnnounceWinnerClientRpc(ulong winnerId, string reason, ulong secondId, string secondReason, ulong thirdId, string thirdReason)
     {
-        _matchEnded = true; 
+        _matchEnded = true;
         string winnerName = GetPlayerName(winnerId);
-        Debug.Log($"<color=green>GAME OVER | Winner: {winnerName} | Reason: {reason}</color>");
 
         if (GameOverUI.Instance != null)
         {
-            GameOverUI.Instance.ShowWinner(winnerName, reason);
+            GameOverUI.Instance.ShowPodium(winnerId, winnerName, reason, secondId, secondReason, thirdId, thirdReason);
         }
     }
 
@@ -1626,7 +1685,51 @@ public partial class GameManager : NetworkBehaviour
 
         StopAllCoroutines();
         CancelDecisionTimer();
-        AnnounceWinnerClientRpc(winnerId, reason);
+
+        List<ulong> others = new List<ulong>();
+        foreach (var id in turnOrder)
+            if (id != winnerId) others.Add(id);
+
+        others.Sort((a, b) => {
+            int scoreA = (whiskerBlowerStolenCount[a] * 3) + (custodyCardsCollected[a] * 2) + roundsHeldWhiskerBlower[a];
+            int scoreB = (whiskerBlowerStolenCount[b] * 3) + (custodyCardsCollected[b] * 2) + roundsHeldWhiskerBlower[b];
+            if (scoreB != scoreA) return scoreB.CompareTo(scoreA);
+
+            if (whiskerBlowerStolenCount[b] != whiskerBlowerStolenCount[a])
+                return whiskerBlowerStolenCount[b].CompareTo(whiskerBlowerStolenCount[a]);
+
+            return custodyCardsCollected[b].CompareTo(custodyCardsCollected[a]);
+        });
+
+        ulong secondId = others.Count > 0 ? others[0] : 0;
+        ulong thirdId = others.Count > 1 ? others[1] : 0;
+
+        string secondReason = GetPodiumReason(secondId);
+        string thirdReason = GetPodiumReason(thirdId);
+
+        AnnounceWinnerClientRpc(winnerId, reason, secondId, secondReason, thirdId, thirdReason);
+    }
+
+    private string GetPodiumReason(ulong playerId)
+    {
+        if (playerId == 0) return "";
+
+        int steals = whiskerBlowerStolenCount[playerId];
+        int custody = custodyCardsCollected[playerId];
+        int rounds = roundsHeldWhiskerBlower[playerId];
+
+        int scoreSteal = steals * 3;
+        int scoreCustody = custody * 2;
+        int scoreRounds = rounds * 1;
+
+        if (scoreSteal >= scoreCustody && scoreSteal >= scoreRounds && steals > 0)
+            return $"Stole Whiskerblower {steals} time{(steals == 1 ? "" : "s")}";
+        if (scoreCustody >= scoreSteal && scoreCustody >= scoreRounds && custody > 0)
+            return $"Collected {custody} Custody card{(custody == 1 ? "" : "s")}";
+        if (rounds > 0)
+            return $"Held Whiskerblower for {rounds} round{(rounds == 1 ? "" : "s")}";
+
+        return "Survived the longest";
     }
 
     private void PlayDrawCardSFX()

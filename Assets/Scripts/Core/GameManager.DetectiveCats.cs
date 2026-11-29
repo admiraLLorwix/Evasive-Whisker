@@ -186,7 +186,7 @@ public partial class GameManager
                 CheckHandLimitOrProceedToAction(playerId);
                 return;
             }
-
+            if (chosen.Type == CardType.Custody) custodyCardsCollected[playerId]++;
             MarkCatUsed(playerId);
             RemoveFromDiscardPileClientRpc(chosen);
             PresentDrawnCard(playerId, chosen,
@@ -202,7 +202,7 @@ public partial class GameManager
                 CheckHandLimitOrProceedToAction(playerId);
                 return;
             }
-
+            if (chosen.Type == CardType.Custody) custodyCardsCollected[playerId]++;
             MarkCatUsed(playerId);
             PresentDrawnCard(playerId, kept.Value,
                 $"You kept {FormatCardName(kept.Value.CardId)}!", $"{playerName} drew a card!", false);
