@@ -20,7 +20,7 @@ public partial class GameManager
     private string GuessImmuneMessage(ulong playerId) =>
         $"{GetPlayerName(playerId)} is protected after a failed accusation";
 
-    private int CountCustodyCards(ulong playerId) =>
+    public int CountCustodyCards(ulong playerId) =>
         playerHands.TryGetValue(playerId, out var hand) ? hand.FindAll(c => c.Type == CardType.Custody).Count : 0;
     private void TickGuessImmunity(ulong startingPlayerId)
     {

@@ -88,7 +88,7 @@ public partial class GameManager
     public void OnStealModalCancelled(ulong thiefId)
     {
         ReleaseStealTargetLock(thiefId);
-        if (IsActionPhaseOf(thiefId)) StartActionTimer(thiefId);
+        //if (IsActionPhaseOf(thiefId)) StartActionTimer(thiefId);
     }
     
 

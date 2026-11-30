@@ -5306,7 +5306,7 @@ GameObject:
   - component: {fileID: 1689358654566574954}
   - component: {fileID: 6612623065476181478}
   - component: {fileID: 783068945257039940}
-  - component: {fileID: 8186332001104399964}
+  - component: {fileID: 6295015282613744905}
   m_Layer: 5
   m_Name: CardsPage
   m_TagString: Untagged
@@ -5373,7 +5373,7 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
---- !u!114 &8186332001104399964
+--- !u!114 &6295015282613744905
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -5382,9 +5382,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 4539745630583465986}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 69c71dd0ea7c8dd4aa3772251a987805, type: 3}
+  m_Script: {fileID: 11500000, guid: 03858fdb7ce2fe540a73b18bc43a1a2c, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CardGalleryController
+  m_EditorClassIdentifier: '::'
   cards:
   - cardButton: {fileID: 8577563779202044863}
     previewImage: {fileID: 21300000, guid: 9a29bf3ba6b5e1e4b82d69b07edc36d7, type: 3}
@@ -5487,7 +5487,7 @@ MonoBehaviour:
   selectionSpeed: 10
   outlineColor: {r: 1, g: 0.8, b: 0.2, a: 1}
   outlineDistance: {x: 3, y: 3}
-  previewFadeDuration: 0.05
+  previewFadeDuration: 0.5
   audioSource: {fileID: 0}
   cardClickSound: {fileID: 8300000, guid: c566190628c83184badef5a040488fd0, type: 3}
   clickVolume: 1

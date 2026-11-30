@@ -5,10 +5,19 @@ public class DiscardPileClick : MonoBehaviour
 {
     public void OnDiscardPileClicked()
     {
-        if (DiscardPile2D.Instance != null && CardGalleryController.Instance != null)
+        var gallery = CardGalleryController.Instance;
+
+        if (gallery == null)
+            gallery = FindAnyObjectByType<CardGalleryController>(FindObjectsInactive.Include);
+
+        if (DiscardPile2D.Instance != null && gallery != null)
         {
             var cards = DiscardPile2D.Instance.GetDiscardPile();
-            CardGalleryController.Instance.ShowDynamicCards(cards, "Discard Pile");
+            gallery.ShowDynamicCards(cards, "Discard Pile");
+        }
+        else
+        {
+            Debug.LogError("[discard panel] cannot open");
         }
     }
 }

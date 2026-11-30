@@ -128,8 +128,24 @@ public partial class GameManager
         ShowMultiPeekRevealClientRpc(seenCards.ToArray(), askerName, targetName, SingleTarget(pending.Asker));
         ShowMultiPeekRevealClientRpc(seenCards.ToArray(), askerName, targetName, SingleTarget(pending.Target));
         if (!pending.Reflected && !pending.FromCat) DeckManager.Instance.Discard(pending.Card);
+
+        if (IsBot(pending.Target) && shuffleCharges.TryGetValue(pending.Target, out int charges) && charges > 0)
+        {
+            shuffleCharges[pending.Target]--;
+            PushShuffleState(pending.Target);
+
+            StartCoroutine(DelayedBotReshuffle(pending.Target));
+        }
+
         if (pendingBombastic == pending) pendingBombastic = null;
         StartCoroutine(DelayAndFinishBombastic(pending.OnFinished));
+    }
+
+    private System.Collections.IEnumerator DelayedBotReshuffle(ulong botId)
+    {
+        yield return new WaitForSeconds(1.5f);
+        ServerForceShuffle(botId);
+        Debug.Log($"<color=cyan>[bot] {GetPlayerName(botId)} reshuffled after peek</color>");
     }
 
     [ClientRpc]
