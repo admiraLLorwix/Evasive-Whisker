@@ -189,6 +189,8 @@ public class StealManager : NetworkBehaviour
     {
         Debug.Log($"<color=green>[sm] received! viuctim ({victimName}), Cards: {cardCount}</color>");
 
+        OpponentInfoModal.Instance?.PlayStealAvailableSfx();
+
         currentStealTargetId = victimId;
         IsSelectingTarget = false;
 

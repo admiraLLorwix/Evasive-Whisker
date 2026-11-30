@@ -15,6 +15,10 @@ public class TurnActionUI : MonoBehaviour
     [SerializeField] private Button endTurnButton;
     private Coroutine accuseShakeRoutine;
 
+    [Header("accuse button sfx")]
+    [SerializeField] private AudioSource accuseNotAvailableSfx;
+    [SerializeField] private AudioSource accuseAvailableSfx;
+
     private void Awake()
     {
         Instance = this;
@@ -126,10 +130,15 @@ public class TurnActionUI : MonoBehaviour
 
         if (myCustodyCount < 3)
         {
+            if (accuseNotAvailableSfx != null) accuseNotAvailableSfx.Play();
+
             if (accuseShakeRoutine != null) StopCoroutine(accuseShakeRoutine);
             accuseShakeRoutine = StartCoroutine(ShakeAccuseButton("You need 3 Custody cards to accuse someone!"));
             return;
         }
+
+        if (accuseAvailableSfx != null) accuseAvailableSfx.Play();
+
         //ReportStep(GameManager.DecisionStep.AccuseTarget);
         if (accuseButton != null) accuseButton.gameObject.SetActive(false);
         if (cancelActionButton != null) cancelActionButton.gameObject.SetActive(true);

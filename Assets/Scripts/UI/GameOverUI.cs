@@ -72,7 +72,7 @@ public class GameOverUI : MonoBehaviour
         if (winnerText != null)
         {
             winnerText.gameObject.SetActive(true);
-            winnerText.text = $"<color=blue>{winnerName}</color>";
+            winnerText.text = $"<color=white>{winnerName}</color>";
         }
 
         if (winnerAvatar != null && !string.IsNullOrEmpty(winnerName) && GameManager.Instance != null && CardDatabase.Instance != null)

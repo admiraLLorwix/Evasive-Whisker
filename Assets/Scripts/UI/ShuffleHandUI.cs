@@ -18,8 +18,9 @@ public class ShuffleHandUI : MonoBehaviour
     [SerializeField] private float shakeStrength = 9f;
     [SerializeField] private float reasonDuration = 2f;
 
-    [Header("Shuffle Sound Effect")]
-    [SerializeField] private GameObject shuffleSuccessSFX;
+    [Header("Shuffle Button Sound Effects")]
+    [SerializeField] private GameObject shuffleNotAvailableSFX;
+    [SerializeField] private GameObject shuffleAvailableSFX;
 
 
     private int charges = 0;
@@ -120,6 +121,7 @@ public class ShuffleHandUI : MonoBehaviour
 
         if (reason != null)
         {
+            PlaySfx(shuffleNotAvailableSFX);
             ShowBlocked($"<color=red>{reason}</color>");
             return;
         }
@@ -205,24 +207,22 @@ public class ShuffleHandUI : MonoBehaviour
         reasonRoutine = null;
     }
 
-    public void OnShuffleSuccess()
+    private void PlaySfx(GameObject sfxObject)
     {
-        if (shuffleSuccessSFX == null)
-        {
-            Debug.LogWarning("[shuffle][ui] Shuffle success SFX is not assigned.");
-            return;
-        }
+        if (sfxObject == null) return;
 
-        AudioSource audioSource = shuffleSuccessSFX.GetComponent<AudioSource>();
+        AudioSource source = sfxObject.GetComponent<AudioSource>();
+        if (source != null) source.Play();
+    }
 
-        if (audioSource != null)
-        {
-            audioSource.Play();
-        }
-        else
-        {
-            Debug.LogWarning("[shuffle][ui] Assigned SFX GameObject has no AudioSource.");
-        }
+    public void PlayShuffleAvailableSfx()
+    {
+        PlaySfx(shuffleAvailableSFX);
+    }
+
+    public void PlayShuffleNotAvailableSfx()
+    {
+        PlaySfx(shuffleNotAvailableSFX);
     }
 }
 

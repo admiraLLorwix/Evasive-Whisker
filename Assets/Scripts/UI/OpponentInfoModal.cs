@@ -15,6 +15,11 @@ public class OpponentInfoModal : MonoBehaviour
     [SerializeField] private Image detectiveCatImage; [SerializeField] private Image peekingCatAvatar;
     [SerializeField] private Image activeAbilityImage;
     [SerializeField] private Button stealButton;
+
+    [Header("steal button sfx")]
+    [SerializeField] private AudioSource stealNotAvailableSfx;
+    [SerializeField] private AudioSource stealAvailableSfx;
+
     private ulong currentOpponentId;
     private bool canStealFromTarget;
     private Coroutine shakeRoutine;
@@ -126,6 +131,8 @@ public class OpponentInfoModal : MonoBehaviour
     {
         if (!canStealFromTarget)
         {
+            if (stealNotAvailableSfx != null) stealNotAvailableSfx.Play();
+
             string reason = "You can't steal right now";
             if (GameManager.Instance != null && NetworkManager.Singleton != null)
             {
@@ -194,5 +201,10 @@ public class OpponentInfoModal : MonoBehaviour
         if (g != null) g.color = stealBtnOriginalColor;
 
         TurnActionUI.Instance?.ShowTemporaryNotification($"<color=red>{message}</color>", 3f);
+    }
+
+    public void PlayStealAvailableSfx()
+    {
+        if (stealAvailableSfx != null) stealAvailableSfx.Play();
     }
 }

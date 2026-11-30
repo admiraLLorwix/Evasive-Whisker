@@ -370,7 +370,7 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
         if (victimSide != null) victimSide.anchoredPosition = vicStartPos;
         if (actionTextSide != null) actionTextSide.localScale = Vector3.zero;
 
-        float animTime = 0.3f;
+        float animTime = 0.6f;
         float elapsed = 0f;
 
         while (elapsed < animTime)

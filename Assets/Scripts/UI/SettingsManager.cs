@@ -19,7 +19,7 @@ public class SettingsManager : MonoBehaviour
     [SerializeField] private Slider sfxVolumeSlider;
 
     [Header("audio (objects)")]
-    [SerializeField] private AudioSource bgmAudioSource;
+    [SerializeField] private Transform bgmParentGroup;
     [SerializeField] private Transform sfxParentGroup;
 
     [Header("main menu")]
@@ -141,7 +141,7 @@ public class SettingsManager : MonoBehaviour
     private void OnBGMVolumeChanged(float val)
     {
         PlayerPrefs.SetFloat("BGMVolume", val);
-        if (bgmAudioSource != null) bgmAudioSource.volume = val;
+        UpdateAllBGMVolumes(val);
     }
 
     private void OnSFXVolumeChanged(float val)
@@ -153,9 +153,20 @@ public class SettingsManager : MonoBehaviour
     private void ApplyAudioVolumes()
     {
         AudioListener.volume = PlayerPrefs.GetFloat("MasterVolume", 1f);
-        if (bgmAudioSource != null) bgmAudioSource.volume = PlayerPrefs.GetFloat("BGMVolume", 0.75f);
+        UpdateAllBGMVolumes(PlayerPrefs.GetFloat("BGMVolume", 0.75f));
         UpdateAllSFXVolumes(PlayerPrefs.GetFloat("SFXVolume", 1f));
     }
+
+    private void UpdateAllBGMVolumes(float volume)
+    {
+        if (bgmParentGroup == null) return;
+        AudioSource[] sources = bgmParentGroup.GetComponentsInChildren<AudioSource>(true);
+        foreach (var src in sources)
+        {
+            src.volume = volume;
+        }
+    }
+
     private void UpdateAllSFXVolumes(float volume)
     {
         if (sfxParentGroup == null) return;

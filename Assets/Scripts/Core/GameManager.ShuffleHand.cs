@@ -137,10 +137,8 @@ public partial class GameManager
         Debug.Log($"[shuffle][server] new order for #{playerId}: {string.Join(", ", hand.ConvertAll(c => c.CardId))}");
 
         ReceiveShuffledHandClientRpc(hand.ToArray(), SingleTarget(playerId));
+        ShuffleSfxClientRpc(SingleTarget(playerId));
         PushShuffleState(playerId);
-
-        // para hindi ulet nang ulet and sawnd effects
-        PlayShuffleSuccessSFXClientRpc(SingleTarget(playerId));
 
         PlayHandShuffleAnimationClientRpc(playerId);
 
@@ -184,13 +182,14 @@ public partial class GameManager
     [ClientRpc]
     private void ShuffleRejectedClientRpc(string message, ClientRpcParams clientRpcParams = default)
     {
+        ShuffleHandUI.Instance?.PlayShuffleNotAvailableSfx();
         ShuffleHandUI.Instance?.ShowBlocked(message);
     }
 
     [ClientRpc]
-    private void PlayShuffleSuccessSFXClientRpc(ClientRpcParams clientRpcParams = default)
+    private void ShuffleSfxClientRpc(ClientRpcParams clientRpcParams = default)
     {
-        ShuffleHandUI.Instance?.OnShuffleSuccess();
+        ShuffleHandUI.Instance?.PlayShuffleAvailableSfx();
     }
 
     [ClientRpc]

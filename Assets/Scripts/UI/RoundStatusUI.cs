@@ -172,7 +172,7 @@ public class RoundStatusUI : MonoBehaviour
             return;
 
         AudioSource source =
-            settings.musicObject.GetComponent<AudioSource>();
+            settings.musicObject.GetComponentInChildren<AudioSource>(true);
 
         if (source == null)
         {
@@ -186,6 +186,7 @@ public class RoundStatusUI : MonoBehaviour
         StopAllBackgroundMusic();
 
         settings.musicObject.SetActive(true);
+        source.gameObject.SetActive(true);
 
         source.loop = settings.loop;
 
