@@ -53,6 +53,7 @@ public partial class GameManager : NetworkBehaviour
     private Dictionary<ulong, int> custodyCardsCollected = new Dictionary<ulong, int>();
     private Dictionary<ulong, int> whiskerBlowerStolenCount = new Dictionary<ulong, int>();
 
+    public const ulong NoPlayer = ulong.MaxValue;
     private List<DetectiveCatType> availableCatPool = new List<DetectiveCatType>
     {
         DetectiveCatType.HoarderMolly,
@@ -169,6 +170,40 @@ public partial class GameManager : NetworkBehaviour
             whiskerBlowerStolenCount[p3] = 3; roundsHeldWhiskerBlower[p3] = 4; custodyCardsCollected[p3] = 0;
 
             TriggerGameOver(p1, "Held the Whiskerblower at Round 10");
+        }
+
+        if (keyboard.f6Key.wasPressedThisFrame && IsServer)
+        {
+            if (turnOrder.Count < 3) { Debug.LogWarning("requires at least 3 players"); return; }
+
+            Debug.Log("<color=cyan>[dev] gameover: Host 2nd place</color>");
+            ulong hostId = NetworkManager.Singleton.LocalClientId;
+            var others = turnOrder.Where(id => id != hostId).ToList();
+
+            ulong winner = others[0];
+            ulong third = others[1];
+
+            whiskerBlowerStolenCount[hostId] = 3; roundsHeldWhiskerBlower[hostId] = 5; custodyCardsCollected[hostId] = 0;
+            whiskerBlowerStolenCount[third] = 1; roundsHeldWhiskerBlower[third] = 2; custodyCardsCollected[third] = 0;
+
+            TriggerGameOver(winner, "Held the Whiskerblower at Round 10");
+        }
+
+        if (keyboard.f7Key.wasPressedThisFrame && IsServer)
+        {
+            if (turnOrder.Count < 3) { Debug.LogWarning("requires at least 3 players"); return; }
+
+            Debug.Log("<color=cyan>[dev] gameover: Host 3rd place</color>");
+            ulong hostId = NetworkManager.Singleton.LocalClientId;
+            var others = turnOrder.Where(id => id != hostId).ToList();
+
+            ulong winner = others[0];
+            ulong second = others[1];
+
+            whiskerBlowerStolenCount[second] = 4; roundsHeldWhiskerBlower[second] = 6; custodyCardsCollected[second] = 0;
+            whiskerBlowerStolenCount[hostId] = 1; roundsHeldWhiskerBlower[hostId] = 2; custodyCardsCollected[hostId] = 0;
+
+            TriggerGameOver(winner, "Held the Whiskerblower at Round 10");
         }
 #endif
     }
@@ -1701,8 +1736,8 @@ public partial class GameManager : NetworkBehaviour
             return custodyCardsCollected[b].CompareTo(custodyCardsCollected[a]);
         });
 
-        ulong secondId = others.Count > 0 ? others[0] : 0;
-        ulong thirdId = others.Count > 1 ? others[1] : 0;
+        ulong secondId = others.Count > 0 ? others[0] : NoPlayer;
+        ulong thirdId = others.Count > 1 ? others[1] : NoPlayer;
 
         string secondReason = GetPodiumReason(secondId);
         string thirdReason = GetPodiumReason(thirdId);
@@ -1712,7 +1747,7 @@ public partial class GameManager : NetworkBehaviour
 
     private string GetPodiumReason(ulong playerId)
     {
-        if (playerId == 0) return "";
+        if (playerId == NoPlayer) return "";
 
         int steals = whiskerBlowerStolenCount[playerId];
         int custody = custodyCardsCollected[playerId];

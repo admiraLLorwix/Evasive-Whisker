@@ -43,7 +43,7 @@ public class GameOverUI : MonoBehaviour
         if (mainMenuButton != null) mainMenuButton.onClick.AddListener(OnMainMenuClicked);
     }
 
-    public void ShowWinner(string winnerName, string reason) => ShowPodium(0, winnerName, reason, 0, "", 0, "");
+    public void ShowWinner(string winnerName, string reason) => ShowPodium(0, winnerName, reason, ulong.MaxValue, "", ulong.MaxValue, "");
 
     public void ShowMatchEnded(string reason)
     {
@@ -97,7 +97,7 @@ public class GameOverUI : MonoBehaviour
         if (reasonText != null) reasonText.text = reason;
 
 
-        if (secondId != 0 && secondPlaceGroup != null)
+        if (secondId != ulong.MaxValue && secondPlaceGroup != null)
         {
             secondPlaceGroup.SetActive(true);
             if (secondPlaceName != null) secondPlaceName.text = GameManager.Instance.GetPlayerName(secondId);
@@ -111,7 +111,7 @@ public class GameOverUI : MonoBehaviour
         }
         else if (secondPlaceGroup != null) secondPlaceGroup.SetActive(false);
 
-        if (thirdId != 0 && thirdPlaceGroup != null)
+        if (thirdId != ulong.MaxValue && thirdPlaceGroup != null)
         {
             thirdPlaceGroup.SetActive(true);
             if (thirdPlaceName != null) thirdPlaceName.text = GameManager.Instance.GetPlayerName(thirdId);
