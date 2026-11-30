@@ -1,5 +1,4 @@
-﻿
-using System.Collections;
+﻿using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -45,6 +44,8 @@ public class RoundStatusUI : MonoBehaviour
     private int currentMusicRound = -1;
     private BackgroundMusicSettings currentMusic;
 
+    private bool gameOverMusicStopped = false;
+
     private void Awake()
     {
         Instance = this;
@@ -56,13 +57,11 @@ public class RoundStatusUI : MonoBehaviour
         currentMusic = null;
 
         StopAllBackgroundMusic();
-
     }
 
     private void Start()
     {
-        
-        if (earlyRoundMusic != null)
+        if (!IsGameOver() && earlyRoundMusic != null)
         {
             PlayBackgroundMusic(earlyRoundMusic);
         }
@@ -70,6 +69,9 @@ public class RoundStatusUI : MonoBehaviour
 
     private void OnEnable()
     {
+        if (IsGameOver())
+            return;
+
         if (earlyRoundMusic != null && earlyRoundMusic.playOnEnable)
         {
             PlayBackgroundMusic(earlyRoundMusic);
@@ -88,6 +90,11 @@ public class RoundStatusUI : MonoBehaviour
         StopAllBackgroundMusic();
     }
 
+    private bool IsGameOver()
+    {
+        return GameManager.Instance != null &&
+               GameManager.Instance.CurrentState.Value == GameState.GameOver;
+    }
 
     private void StopAllSceneAudio()
     {
@@ -149,6 +156,13 @@ public class RoundStatusUI : MonoBehaviour
 
     private void UpdateBackgroundMusic(int roundNumber)
     {
+
+        if (IsGameOver())
+        {
+            StopGameOverMusic();
+            return;
+        }
+
         if (currentMusicRound == roundNumber)
             return;
 
@@ -168,6 +182,10 @@ public class RoundStatusUI : MonoBehaviour
 
     private void PlayBackgroundMusic(BackgroundMusicSettings settings)
     {
+
+        if (IsGameOver())
+            return;
+
         if (settings == null || settings.musicObject == null)
             return;
 
@@ -182,14 +200,12 @@ public class RoundStatusUI : MonoBehaviour
             return;
         }
 
-        
         StopAllBackgroundMusic();
 
         settings.musicObject.SetActive(true);
         source.gameObject.SetActive(true);
 
         source.loop = settings.loop;
-
         source.Play();
 
         currentMusic = settings;
@@ -209,12 +225,26 @@ public class RoundStatusUI : MonoBehaviour
             return;
 
         AudioSource source =
-            settings.musicObject.GetComponent<AudioSource>();
+            settings.musicObject.GetComponentInChildren<AudioSource>(true);
 
         if (source != null)
+        {
             source.Stop();
+        }
 
         settings.musicObject.SetActive(false);
+    }
+
+    private void StopGameOverMusic()
+    {
+        if (gameOverMusicStopped)
+            return;
+
+        StopAllBackgroundMusic();
+
+        gameOverMusicStopped = true;
+
+        Debug.Log("Game Over: All background music stopped.");
     }
 
     private void Update()
@@ -244,11 +274,17 @@ public class RoundStatusUI : MonoBehaviour
 
             case GameState.GameOver:
                 phaseText.text = "Game Over";
+                StopGameOverMusic();
                 break;
 
             default:
                 phaseText.text = "Waiting...";
                 break;
+        }
+
+        if (state != GameState.GameOver)
+        {
+            gameOverMusicStopped = false;
         }
     }
 
