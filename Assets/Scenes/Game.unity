@@ -9882,7 +9882,6 @@ GameObject:
   - component: {fileID: 809994021}
   - component: {fileID: 809994025}
   - component: {fileID: 809994024}
-  - component: {fileID: 809994026}
   m_Layer: 5
   m_Name: DiscardPilePanel
   m_TagString: Untagged
@@ -10017,52 +10016,6 @@ Canvas:
   m_SortingLayerID: 0
   m_SortingOrder: 50
   m_TargetDisplay: 0
---- !u!114 &809994026
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 809994019}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d38287400440f8c4fbfab142e9e88938, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIModalJuice
-  openDuration: 0.25
-  popCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0.75
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.65
-      value: 1.05
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!1 &837953228
 GameObject:
   m_ObjectHideFlags: 0
@@ -13421,9 +13374,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1692774606196737652, guid: 1566e0c9489944a408381e67aeb7290c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1463199471}
-    - targetCorrespondingSourceObject: {fileID: 1692774606196737652, guid: 1566e0c9489944a408381e67aeb7290c, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1463199472}
     - targetCorrespondingSourceObject: {fileID: 8047443050326851853, guid: 1566e0c9489944a408381e67aeb7290c, type: 3}
       insertIndex: -1
       addedObject: {fileID: 505318920}
@@ -17144,52 +17094,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HelpPanelController
   helpPanelRoot: {fileID: 1463199465}
   closeButton: {fileID: 1515902359}
---- !u!114 &1463199472
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1463199465}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d38287400440f8c4fbfab142e9e88938, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIModalJuice
-  openDuration: 0.25
-  popCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0.75
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 0.65
-      value: 1.05
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
 --- !u!1 &1464285984
 GameObject:
   m_ObjectHideFlags: 0
