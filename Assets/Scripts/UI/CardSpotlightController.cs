@@ -54,6 +54,11 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
     private Vector2 _attackerOriginalPos;
     private Vector2 _victimOriginalPos;
     private Vector3 _actionOriginalScale; [SerializeField] private float cardBaseScale = 0.85f;
+    private Sprite _defaultVignetteSprite;
+    private Sprite _versusVignetteSprite;
+    [SerializeField] private CanvasGroup versusDimGroup;
+    [SerializeField] private Image versusDimImage;
+
     private void Awake()
     {
         Instance = this;
@@ -69,19 +74,14 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
 
         if (spotlightRoot != null) spotlightRoot.SetActive(false);
 
-        if (vignetteImage != null)
-        {
-            RectTransform rt = vignetteImage.rectTransform;
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.sizeDelta = Vector2.zero;
-            rt.anchoredPosition = Vector2.zero;
+        _defaultVignetteSprite = GenerateVignetteTexture(false);
+        _versusVignetteSprite = GenerateVignetteTexture(true);
 
-            GenerateVignetteTexture();
-        }
+        if (vignetteImage != null) vignetteImage.sprite = _defaultVignetteSprite;
+        if (versusDimImage != null) versusDimImage.sprite = _versusVignetteSprite;
     }
 
-    private void GenerateVignetteTexture()
+    private Sprite GenerateVignetteTexture(bool isVersus)
     {
         int size = 256;
         Texture2D texture = new Texture2D(size, size, TextureFormat.RGBA32, false);
@@ -95,13 +95,24 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
                 float dist = Vector2.Distance(new Vector2(x, y), center);
                 float alpha = Mathf.Clamp01(dist / maxDistance);
                 alpha = Mathf.SmoothStep(0f, 1f, alpha);
-                pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                if (isVersus)
+                {
+                    float normX = (float)x / size;
+                    Color leftColor = new Color(1f, 0.1f, 0.1f, 1f);
+                    Color rightColor = new Color(0.1f, 0.4f, 1f, 1f);
+                    Color sideColor = Color.Lerp(leftColor, rightColor, normX);
+                    pixels[y * size + x] = new Color(sideColor.r, sideColor.g, sideColor.b, alpha);
+                }
+                else
+                {
+                    pixels[y * size + x] = new Color(1f, 1f, 1f, alpha);
+                }
             }
         }
 
         texture.SetPixels(pixels);
         texture.Apply();
-        vignetteImage.sprite = Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
+        return Sprite.Create(texture, new Rect(0, 0, size, size), new Vector2(0.5f, 0.5f));
     }
 
     public void OnPointerClick(PointerEventData eventData)
@@ -141,11 +152,7 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
     {
         Debug.Log($"<color=yellow>[sl] upd vig: {cardId}</color>");
 
-        if (vignetteImage == null)
-        {
-            Debug.LogError("[sl] !vigimg");
-            return;
-        }
+        if (vignetteImage == null) return;
 
         Color targetColor = defaultColor;
 
@@ -351,13 +358,29 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
             }
         }
         if (versusTimerText != null) versusTimerText.gameObject.SetActive(showTimer);
-        if (vignetteImage != null) vignetteImage.color = defaultColor;
+
+        if (versusDimImage != null)
+        {
+            versusDimImage.sprite = _versusVignetteSprite;
+            versusDimImage.color = Color.white;
+        }
+        else if (vignetteImage != null)
+        {
+            vignetteImage.sprite = _versusVignetteSprite;
+            vignetteImage.color = Color.white;
+        }
+
         activeSpotlightRoutine = StartCoroutine(VersusRoutine(10f, showTimer));
     }
 
     private IEnumerator VersusRoutine(float duration, bool showTimer)
     {
-        if (vignetteDimGroup != null)
+        if (versusDimGroup != null)
+        {
+            versusDimGroup.gameObject.SetActive(true);
+            versusDimGroup.alpha = 1f;
+        }
+        else if (vignetteDimGroup != null)
         {
             vignetteDimGroup.gameObject.SetActive(true);
             vignetteDimGroup.alpha = 0.85f;
@@ -416,6 +439,7 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
     {
         if (headerBannerGroup != null) headerBannerGroup.gameObject.SetActive(false);
         if (vignetteDimGroup != null) vignetteDimGroup.gameObject.SetActive(false);
+        if (versusDimGroup != null) versusDimGroup.gameObject.SetActive(false);
         if (spotlightCardImage != null) spotlightCardImage.gameObject.SetActive(false);
         if (versusGroup != null) versusGroup.SetActive(false);
         if (spotlightRoot != null) spotlightRoot.SetActive(false);
@@ -511,8 +535,12 @@ public class CardSpotlightController : MonoBehaviour, IPointerClickHandler
         if (spotlightRoot != null) spotlightRoot.SetActive(true);
         if (cardRevealGroup != null) cardRevealGroup.SetActive(false);
         if (versusGroup != null) versusGroup.SetActive(true);
-        if (vignetteDimGroup != null) vignetteDimGroup.gameObject.SetActive(true);
-        if (vignetteImage != null) vignetteImage.color = defaultColor;
+
+        if (versusDimGroup != null)
+        {
+            versusDimGroup.gameObject.SetActive(true);
+            versusDimGroup.alpha = 0.85f;
+        }
 
         if (GameManager.Instance != null && CardDatabase.Instance != null)
         {

@@ -48,9 +48,14 @@ public class CardGalleryController : MonoBehaviour
         if (closeButton != null) closeButton.onClick.AddListener(ClearDynamicMode);
         if (backgroundCloseButton != null) backgroundCloseButton.onClick.AddListener(ClearDynamicMode);
 
-        _previewCanvasGroup = previewImageDisplay != null ? previewImageDisplay.GetComponent<CanvasGroup>() : null;
-        if (_previewCanvasGroup == null && previewImageDisplay != null)
-            _previewCanvasGroup = previewImageDisplay.gameObject.AddComponent<CanvasGroup>();
+
+        if (previewImageDisplay != null)
+        {
+            previewImageDisplay.raycastTarget = true;
+            _previewCanvasGroup = previewImageDisplay.GetComponent<CanvasGroup>();
+            if (_previewCanvasGroup == null)
+                _previewCanvasGroup = previewImageDisplay.gameObject.AddComponent<CanvasGroup>();
+        }
     }
 
     //private void Start()
@@ -114,14 +119,13 @@ public class CardGalleryController : MonoBehaviour
         if (previewImageDisplay != null)
         {
             previewImageDisplay.sprite = null;
-            previewImageDisplay.color = new Color(1f, 1f, 1f, 1f);
-            previewImageDisplay.enabled = false;
+            previewImageDisplay.color = new Color(1f, 1f, 1f, 0f);
         }
 
         if (_previewCanvasGroup != null)
         {
             _previewCanvasGroup.alpha = 1f;
-            _previewCanvasGroup.blocksRaycasts = false;
+            _previewCanvasGroup.blocksRaycasts = true;
         }
 
         ShowPanel();
@@ -136,14 +140,14 @@ public class CardGalleryController : MonoBehaviour
         if (_previewCanvasGroup != null)
         {
             _previewCanvasGroup.alpha = 1f;
-            _previewCanvasGroup.blocksRaycasts = false;
+            _previewCanvasGroup.blocksRaycasts = true;
         }
 
         if (previewImageDisplay != null)
         {
             previewImageDisplay.sprite = sprite;
             previewImageDisplay.color = new Color(1f, 1f, 1f, 1f);
-            previewImageDisplay.enabled = sprite != null;
+            previewImageDisplay.enabled = true;
         }
 
         if (previewNameText != null) previewNameText.text = GameManager.FormatCardName(dynamicCards[index].CardId);
@@ -159,8 +163,11 @@ public class CardGalleryController : MonoBehaviour
         if (onDynamicConfirm != null && selectedDynamicIndex >= 0)
         {
             var callback = onDynamicConfirm;
+
+            int indexToConfirm = selectedDynamicIndex;
+
             ClearDynamicMode();
-            callback.Invoke(selectedDynamicIndex);
+            callback.Invoke(indexToConfirm);
         }
     }
 

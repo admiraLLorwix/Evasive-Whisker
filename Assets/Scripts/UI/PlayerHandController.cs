@@ -147,7 +147,19 @@ public class PlayerHandController : MonoBehaviour
         {
             CardFlightManager.Instance.FlyCard(startPos, targetPos, cardSprite, () =>
             {
-                SpawnCardObject(card);
+                int visualCount = 0;
+                for (int i = 0; i < handCardContainer.childCount; i++)
+                {
+                    var dragHandler = handCardContainer.GetChild(i).GetComponent<CardDragHandler>();
+                    if (dragHandler != null && dragHandler.CardData.Equals(card)) visualCount++;
+                }
+
+                int dataCount = currentCards.FindAll(c => c.Equals(card)).Count;
+
+                if (visualCount < dataCount)
+                {
+                    SpawnCardObject(card);
+                }
             });
         }
         else
