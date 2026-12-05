@@ -1668,6 +1668,10 @@ PrefabInstance:
       value: 
       objectReference: {fileID: 933181548}
     - target: {fileID: 5066072659577151091, guid: cf36cf979f352ff4f947587434a85bf1, type: 3}
+      propertyPath: bgmParentGroup
+      value: 
+      objectReference: {fileID: 933181547}
+    - target: {fileID: 5066072659577151091, guid: cf36cf979f352ff4f947587434a85bf1, type: 3}
       propertyPath: sfxParentGroup
       value: 
       objectReference: {fileID: 1387760543}
